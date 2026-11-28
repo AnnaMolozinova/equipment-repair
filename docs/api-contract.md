@@ -6,11 +6,11 @@
 
 | Метод и путь | Тело | Успех | Ошибка |
 | :--- | :--- | :--- | :--- |
-| GET /api/repair-requests | — | 200, массив или [] | — |
-| GET /api/repair-requests/{id} | — | 200, объект | 404 |
-| POST /api/repair-requests | title, equipmentId, description | 201, id, number, status: New | 400 |
-| PATCH /api/repair-requests/{id}/assignee | assigneeUserId | 200 | 404 |
-| PATCH /api/repair-requests/{id}/status | status | 200 | 404, 409 |
+| GET /api/tickets | — | 200, массив или [] | — |
+| GET /api/tickets/{id} | — | 200, объект | 404 |
+| POST /api/tickets | title, equipmentId, description | 201, id, number, status: New | 400 |
+| PATCH /api/tickets/{id}/assignee | assigneeUserId | 200 | 404 |
+| PATCH /api/tickets/{id}/status | status | 200 | 404, 409 |
 
 ## Пример тела создания (POST)
 

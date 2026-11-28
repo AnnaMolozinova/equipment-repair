@@ -1,40 +1,43 @@
 using backend.Services;
 using Scalar.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi(); // Для .NET 9
+
+// Регистрируем сервис с защитой от гонки данных
 builder.Services.AddSingleton<ITicketService, TicketService>();
 
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+// Настраиваем CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:5173")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-
-    // Включаем Scalar (замена Swagger UI)
-    app.MapScalarApiReference();
+    app.MapScalarApiReference(); // Включаем Scalar вместо Swagger
 }
 
 app.UseHttpsRedirection();
-
+app.UseCors("AllowFrontend");
 app.UseAuthorization();
 
-// --- НАШИ СЛУЖЕБНЫЕ АДРЕСА ---
 app.MapGet("/health", () => Results.Ok("Healthy"));
-
-app.MapGet("/info", () => Results.Ok(new
-{
-    AppName = "Equipment Repair API",
-    Environment = app.Environment.EnvironmentName,
-    Version = "ЛР7"
-}));
-// ------------------------------
+app.MapGet("/info", () => Results.Ok(new { AppName = "Equipment Repair API", Environment = app.Environment.EnvironmentName, Version = "ЛР7" }));
 
 app.MapControllers();
-
 app.Run();

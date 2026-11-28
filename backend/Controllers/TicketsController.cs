@@ -2,6 +2,7 @@
 using backend.Dtos;
 using backend.Services;
 using backend.Models;
+using System.ComponentModel.DataAnnotations;
 
 namespace backend.Controllers;
 
@@ -18,27 +19,65 @@ public class TicketsController : ControllerBase
         _logger = logger;
     }
 
-    // GET /api/tickets
     [HttpGet]
-    public IActionResult GetAll() => Ok(_service.GetAll());
+    public IActionResult GetAll()
+    {
+        var tickets = _service.GetAll();
+        var response = tickets.Select(t => new TicketResponse
+        {
+            Id = t.Id,
+            Number = t.Number,
+            Title = t.Title,
+            Description = t.Description,
+            EquipmentId = t.EquipmentId,
+            Status = t.Status,
+            CreatedAt = t.CreatedAt,
+            CreatedByUserId = t.CreatedByUserId,
+            AssigneeUserId = t.AssigneeUserId
+        });
+        return Ok(response);
+    }
 
-    // GET /api/tickets/{id}
     [HttpGet("{id}")]
     public IActionResult GetById(int id)
     {
         var ticket = _service.GetById(id);
         if (ticket == null) return NotFound(new { message = "Заявка не найдена" });
-        return Ok(ticket);
+
+        var response = new TicketResponse
+        {
+            Id = ticket.Id,
+            Number = ticket.Number,
+            Title = ticket.Title,
+            Description = ticket.Description,
+            EquipmentId = ticket.EquipmentId,
+            Status = ticket.Status,
+            CreatedAt = ticket.CreatedAt,
+            CreatedByUserId = ticket.CreatedByUserId,
+            AssigneeUserId = ticket.AssigneeUserId
+        };
+        return Ok(response);
     }
 
-    // POST /api/tickets
     [HttpPost]
     public IActionResult Create([FromBody] CreateTicketRequest request)
     {
         try
         {
-            var created = _service.Create(request);
-            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+            var created = _service.Create(request, 1); // userId = 1 (временно)
+            var response = new TicketResponse
+            {
+                Id = created.Id,
+                Number = created.Number,
+                Title = created.Title,
+                Description = created.Description,
+                EquipmentId = created.EquipmentId,
+                Status = created.Status,
+                CreatedAt = created.CreatedAt,
+                CreatedByUserId = created.CreatedByUserId,
+                AssigneeUserId = created.AssigneeUserId
+            };
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, response);
         }
         catch (Exception ex)
         {
@@ -47,25 +86,19 @@ public class TicketsController : ControllerBase
         }
     }
 
-    // PATCH /api/tickets/{id}/assignee
     [HttpPatch("{id}/assignee")]
     public IActionResult Assign(int id, [FromBody] AssignRequest request)
     {
-        if (!_service.Assign(id, request.AssigneeUserId))
-            return NotFound(new { message = "Заявка не найдена" });
-
+        if (!_service.Assign(id, request.AssigneeUserId)) return NotFound(new { message = "Заявка не найдена" });
         return Ok(new { message = "Исполнитель назначен" });
     }
 
-    // PATCH /api/tickets/{id}/status
     [HttpPatch("{id}/status")]
     public IActionResult ChangeStatus(int id, [FromBody] StatusRequest request)
     {
         try
         {
-            if (!_service.ChangeStatus(id, request.Status))
-                return NotFound(new { message = "Заявка не найдена" });
-
+            if (!_service.ChangeStatus(id, request.Status)) return NotFound(new { message = "Заявка не найдена" });
             return Ok(new { message = "Статус изменен" });
         }
         catch (InvalidOperationException ex)
@@ -75,6 +108,10 @@ public class TicketsController : ControllerBase
     }
 }
 
-// Вспомогательные классы для PATCH-запросов
 public class AssignRequest { public int AssigneeUserId { get; set; } }
-public class StatusRequest { public string Status { get; set; } = string.Empty; }
+
+public class StatusRequest
+{
+    [Required(ErrorMessage = "Статус обязателен")]
+    public string Status { get; set; } = string.Empty;
+}

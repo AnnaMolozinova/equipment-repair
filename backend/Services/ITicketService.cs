@@ -7,7 +7,7 @@ public interface ITicketService
 {
     IEnumerable<Ticket> GetAll();
     Ticket? GetById(int id);
-    Ticket Create(CreateTicketRequest request);
+    Ticket Create(CreateTicketRequest request, int userId = 1);
     bool Assign(int id, int assigneeUserId);
     bool ChangeStatus(int id, string status);
 }
