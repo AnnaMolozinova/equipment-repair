@@ -56,10 +56,16 @@ public class TicketService : ITicketService
         return true;
     }
 
-    public bool ChangeStatus(int id, string status)
+    public bool ChangeStatus(int id, string status, int currentUserId, string currentRole)
     {
         var ticket = _context.Tickets.FirstOrDefault(t => t.Id == id);
         if (ticket == null) return false;
+
+        // ПРАВИЛО: Инженер может менять только СВОЮ заявку
+        if (currentRole != "Dispatcher" && ticket.AssigneeUserId != currentUserId)
+        {
+            throw new UnauthorizedAccessException("Вы не можете менять чужую заявку");
+        }
 
         if (status == "InProgress" && ticket.AssigneeUserId == null)
             throw new InvalidOperationException("Нельзя взять в работу заявку без исполнителя.");

@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using backend.Dtos;
 using backend.Services;
 using backend.Models;
+using System.Security.Claims;
 
 namespace backend.Controllers;
 
@@ -58,12 +60,14 @@ public class TicketsController : ControllerBase
         return Ok(response);
     }
 
+    // ТОЛЬКО ДИСПЕТЧЕР МОЖЕТ СОЗДАВАТЬ
+    [Authorize(Roles = "Dispatcher")]
     [HttpPost]
     public IActionResult Create([FromBody] CreateTicketRequest request)
     {
         try
         {
-            var created = _service.Create(request, 1);
+            var created = _service.Create(request, 1); // userId=1 (пока временно)
             var response = new TicketResponse
             {
                 Id = created.Id,
@@ -80,11 +84,12 @@ public class TicketsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "CreateTicket failed for EquipmentId {EquipmentId}", request.EquipmentId);
+            _logger.LogError(ex, "CreateTicket failed");
             return Problem(statusCode: 500, title: "Не удалось обработать запрос");
         }
     }
 
+    [Authorize]
     [HttpPatch("{id}/assignee")]
     public IActionResult Assign(int id, [FromBody] AssignRequest request)
     {
@@ -92,13 +97,28 @@ public class TicketsController : ControllerBase
         return Ok(new { message = "Исполнитель назначен" });
     }
 
+    [Authorize]
     [HttpPatch("{id}/status")]
     public IActionResult ChangeStatus(int id, [FromBody] StatusRequest request)
     {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var roleClaim = User.FindFirst(ClaimTypes.Role)?.Value;
+
+        if (userIdClaim == null) return Unauthorized();
+
+        int currentUserId = int.Parse(userIdClaim);
+        string currentRole = roleClaim ?? "";
+
         try
         {
-            if (!_service.ChangeStatus(id, request.Status)) return NotFound(new { message = "Заявка не найдена" });
+            if (!_service.ChangeStatus(id, request.Status, currentUserId, currentRole))
+                return NotFound(new { message = "Заявка не найдена" });
+
             return Ok(new { message = "Статус изменен" });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid(); // 403
         }
         catch (InvalidOperationException ex)
         {
@@ -108,4 +128,3 @@ public class TicketsController : ControllerBase
 }
 
 public class AssignRequest { public int AssigneeUserId { get; set; } }
-// StatusRequest удален отсюда и вынесен в отдельный файл!

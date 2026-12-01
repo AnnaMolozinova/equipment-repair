@@ -9,5 +9,5 @@ public interface ITicketService
     Ticket? GetById(int id);
     Ticket Create(CreateTicketRequest request, int userId = 1);
     bool Assign(int id, int assigneeUserId);
-    bool ChangeStatus(int id, string status);
+    bool ChangeStatus(int id, string status, int currentUserId, string currentRole);
 }
