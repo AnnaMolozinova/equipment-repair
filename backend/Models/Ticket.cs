@@ -7,8 +7,11 @@ public class Ticket
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public int EquipmentId { get; set; }
+    public Equipment? Equipment { get; set; }
     public string Status { get; set; } = "New";
-    public DateTime CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public int CreatedByUserId { get; set; }
+    public User? CreatedBy { get; set; }
     public int? AssigneeUserId { get; set; }
+    public User? Assignee { get; set; }
 }

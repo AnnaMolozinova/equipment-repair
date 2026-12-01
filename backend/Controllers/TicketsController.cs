@@ -2,7 +2,6 @@
 using backend.Dtos;
 using backend.Services;
 using backend.Models;
-using System.ComponentModel.DataAnnotations;
 
 namespace backend.Controllers;
 
@@ -64,7 +63,7 @@ public class TicketsController : ControllerBase
     {
         try
         {
-            var created = _service.Create(request, 1); // userId = 1 (временно)
+            var created = _service.Create(request, 1);
             var response = new TicketResponse
             {
                 Id = created.Id,
@@ -109,9 +108,4 @@ public class TicketsController : ControllerBase
 }
 
 public class AssignRequest { public int AssigneeUserId { get; set; } }
-
-public class StatusRequest
-{
-    [Required(ErrorMessage = "Статус обязателен")]
-    public string Status { get; set; } = string.Empty;
-}
+// StatusRequest удален отсюда и вынесен в отдельный файл!

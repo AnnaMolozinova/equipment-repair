@@ -1,6 +1,20 @@
-@backend_HostAddress = http://localhost:5102
+@backend_HostAddress = http://localhost:5000
 
-GET {{backend_HostAddress}}/weatherforecast/
+GET {{backend_HostAddress}}/health
 Accept: application/json
 
 ###
+
+GET {{backend_HostAddress}}/api/tickets
+Accept: application/json
+
+###
+
+POST {{backend_HostAddress}}/api/tickets
+Content-Type: application/json
+
+{
+  "title": "Станок не включается",
+  "equipmentId": 1,
+  "description": "При нажатии на кнопку пуск ничего не происходит"
+}

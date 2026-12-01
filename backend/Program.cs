@@ -4,40 +4,45 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi(); // Для .NET 9
 
-// Регистрируем сервис с защитой от гонки данных
-builder.Services.AddSingleton<ITicketService, TicketService>();
-
-// Настраиваем CORS
-builder.Services.AddCors(options =>
+builder.Services.AddProblemDetails(o =>
 {
-    options.AddPolicy("AllowFrontend",
-        policy =>
-        {
-            policy.WithOrigins("http://localhost:5173")
-                  .AllowAnyHeader()
-                  .AllowAnyMethod();
-        });
+    o.CustomizeProblemDetails = ctx =>
+    {
+        ctx.ProblemDetails.Extensions["traceId"] = ctx.HttpContext.TraceIdentifier;
+    };
 });
 
-var app = builder.Build();
+builder.Services.AddOpenApi();
+builder.Services.AddCors(opt =>
+{
+    opt.AddDefaultPolicy(p => p
+        .WithOrigins("http://localhost:5173")
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials());
+});
 
-app.UseExceptionHandler();
+builder.Services.AddSingleton<ITicketService, TicketService>();
+
+var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference(); // Включаем Scalar вместо Swagger
+    app.MapScalarApiReference();
+}
+else
+{
+    app.UseExceptionHandler();
 }
 
 app.UseHttpsRedirection();
-app.UseCors("AllowFrontend");
+app.UseCors();
 app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok("Healthy"));
-app.MapGet("/info", () => Results.Ok(new { AppName = "Equipment Repair API", Environment = app.Environment.EnvironmentName, Version = "ЛР7" }));
-
+app.MapGet("/info", () => Results.Ok(new { AppName = "Equipment Repair API", Version = "ЛР7" }));
 app.MapControllers();
+
 app.Run();
