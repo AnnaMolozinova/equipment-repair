@@ -1,68 +1,71 @@
-﻿using backend.Dtos;
+﻿using backend.Data;
+using backend.Dtos;
 using backend.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services;
 
 public class TicketService : ITicketService
 {
-    private readonly List<Ticket> _tickets = new();
-    private int _nextId = 1;
-    private readonly object _lock = new object(); // Защита от гонки данных
+    private readonly AppDbContext _context;
+
+    public TicketService(AppDbContext context)
+    {
+        _context = context;
+    }
 
     public IEnumerable<Ticket> GetAll()
     {
-        lock (_lock) { return _tickets.ToList(); }
+        return _context.Tickets.ToList();
     }
 
     public Ticket? GetById(int id)
     {
-        lock (_lock) { return _tickets.FirstOrDefault(t => t.Id == id); }
+        return _context.Tickets.FirstOrDefault(t => t.Id == id);
     }
 
     public Ticket Create(CreateTicketRequest request, int userId = 1)
     {
-        lock (_lock)
-        {
-            var ticket = new Ticket
-            {
-                Id = _nextId,
-                Number = $"REP-{_nextId:D3}",
-                Title = request.Title,
-                Description = request.Description,
-                EquipmentId = request.EquipmentId,
-                Status = "New",
-                CreatedAt = DateTime.UtcNow,
-                CreatedByUserId = userId,
-                AssigneeUserId = null
-            };
+        var lastTicket = _context.Tickets.OrderByDescending(t => t.Id).FirstOrDefault();
+        int nextId = (lastTicket?.Id ?? 0) + 1;
 
-            _tickets.Add(ticket);
-            _nextId++;
-            return ticket;
-        }
+        var ticket = new Ticket
+        {
+            Number = $"REP-{nextId:D3}",
+            Title = request.Title,
+            Description = request.Description,
+            EquipmentId = request.EquipmentId,
+            Status = "New",
+            CreatedAt = DateTime.UtcNow,
+            CreatedByUserId = userId,
+            AssigneeUserId = null
+        };
+
+        _context.Tickets.Add(ticket);
+        _context.SaveChanges();
+        return ticket;
     }
 
     public bool Assign(int id, int assigneeUserId)
     {
-        lock (_lock)
-        {
-            var ticket = _tickets.FirstOrDefault(t => t.Id == id);
-            if (ticket == null) return false;
-            ticket.AssigneeUserId = assigneeUserId;
-            return true;
-        }
+        var ticket = _context.Tickets.FirstOrDefault(t => t.Id == id);
+        if (ticket == null) return false;
+
+        ticket.AssigneeUserId = assigneeUserId;
+        _context.SaveChanges();
+        return true;
     }
 
     public bool ChangeStatus(int id, string status)
     {
-        lock (_lock)
-        {
-            var ticket = _tickets.FirstOrDefault(t => t.Id == id);
-            if (ticket == null) return false;
-            if (status == "InProgress" && ticket.AssigneeUserId == null)
-                throw new InvalidOperationException("Нельзя взять в работу заявку без исполнителя.");
-            ticket.Status = status;
-            return true;
-        }
+        var ticket = _context.Tickets.FirstOrDefault(t => t.Id == id);
+        if (ticket == null) return false;
+
+        if (status == "InProgress" && ticket.AssigneeUserId == null)
+            throw new InvalidOperationException("Нельзя взять в работу заявку без исполнителя.");
+
+        ticket.Status = status;
+        _context.SaveChanges();
+        return true;
     }
 }

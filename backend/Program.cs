@@ -1,3 +1,5 @@
+using backend.Data;
+using Microsoft.EntityFrameworkCore;
 using backend.Services;
 using Scalar.AspNetCore;
 
@@ -23,7 +25,10 @@ builder.Services.AddCors(opt =>
         .AllowCredentials());
 });
 
-builder.Services.AddSingleton<ITicketService, TicketService>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
+builder.Services.AddScoped<ITicketService, TicketService>();
 
 var app = builder.Build();
 
