@@ -17,3 +17,6 @@ dist/
 Thumbs.db
 **/bin/
 **/obj/
+# Секреты бэкенда
+appsettings.Development.json
+appsettings.json

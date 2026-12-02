@@ -1,0 +1,16 @@
+﻿{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+    "Default": "Host=localhost;Database=course_tickets;Username=postgres;Password={PUT_YOUR_PASSWORD_HERE}"
+  },
+  "Jwt": {
+    "Key": "{PUT_YOUR_JWT_KEY_HERE}",
+    "Issuer": "EquipmentRepairApi"
+  }
+}
