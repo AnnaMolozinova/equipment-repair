@@ -4,6 +4,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace backend.Migrations
 {
     /// <inheritdoc />
@@ -33,7 +35,8 @@ namespace backend.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Login = table.Column<string>(type: "text", nullable: false),
                     FullName = table.Column<string>(type: "text", nullable: false),
-                    Role = table.Column<string>(type: "text", nullable: false)
+                    Role = table.Column<string>(type: "text", nullable: false),
+                    PasswordHash = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -76,6 +79,15 @@ namespace backend.Migrations
                         column: x => x.CreatedById,
                         principalTable: "Users",
                         principalColumn: "Id");
+                });
+
+            migrationBuilder.InsertData(
+                table: "Users",
+                columns: new[] { "Id", "FullName", "Login", "PasswordHash", "Role" },
+                values: new object[,]
+                {
+                    { 1, "Иванов", "dispatcher", "$2a$11$8N8V6d11G9Rkk5Y1PANfou0kciJDHxzxEVZ7tIamg103hz23M06Yq", "Dispatcher" },
+                    { 2, "Петров", "engineer", "$2a$11$8N8V6d11G9Rkk5Y1PANfou0kciJDHxzxEVZ7tIamg103hz23M06Yq", "Engineer" }
                 });
 
             migrationBuilder.CreateIndex(

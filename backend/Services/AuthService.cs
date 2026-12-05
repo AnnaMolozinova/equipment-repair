@@ -23,7 +23,7 @@ public class AuthService
         var user = _context.Users.FirstOrDefault(u => u.Login == login);
         if (user == null) return null;
 
-        // Проверяем хеш пароля через BCrypt
+        // Проверяем хеш пароля
         if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash)) return null;
 
         return user;

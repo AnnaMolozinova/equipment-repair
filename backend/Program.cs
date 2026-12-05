@@ -44,25 +44,15 @@ builder.Services.AddCors(opt =>
         .AllowCredentials());
 });
 
+// Настройка БД с отключением проверки PendingModelChangesWarning
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
+           .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
 
 builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
-
-// Временный код для создания пользователей (удалите после первого запуска)
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    if (!db.Users.Any())
-    {
-        db.Users.Add(new backend.Models.User { Login = "dispatcher", FullName = "Иванов", Role = "Dispatcher", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Passw0rd!") });
-        db.Users.Add(new backend.Models.User { Login = "engineer", FullName = "Петров", Role = "Engineer", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Passw0rd!") });
-        db.SaveChanges();
-    }
-}
 
 if (app.Environment.IsDevelopment())
 {

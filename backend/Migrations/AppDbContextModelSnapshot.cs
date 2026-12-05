@@ -119,6 +119,24 @@ namespace backend.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FullName = "Иванов",
+                            Login = "dispatcher",
+                            PasswordHash = "$2a$11$8N8V6d11G9Rkk5Y1PANfou0kciJDHxzxEVZ7tIamg103hz23M06Yq",
+                            Role = "Dispatcher"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FullName = "Петров",
+                            Login = "engineer",
+                            PasswordHash = "$2a$11$8N8V6d11G9Rkk5Y1PANfou0kciJDHxzxEVZ7tIamg103hz23M06Yq",
+                            Role = "Engineer"
+                        });
                 });
 
             modelBuilder.Entity("backend.Models.Ticket", b =>
