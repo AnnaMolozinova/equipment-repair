@@ -37,6 +37,18 @@ namespace backend.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Equipment");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Насос"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Вентиль"
+                        });
                 });
 
             modelBuilder.Entity("backend.Models.Ticket", b =>

@@ -54,6 +54,10 @@ builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 
+// бпелеммши йнд дкъ опнбепйх ярпнйх ондйкчвемхъ
+var connString = builder.Configuration.GetConnectionString("Default");
+Console.WriteLine($"=== ярпнйю ондйкчвемхъ: {connString} ===");
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

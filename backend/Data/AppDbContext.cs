@@ -34,5 +34,11 @@ public class AppDbContext : DbContext
                 PasswordHash = "$2a$11$8N8V6d11G9Rkk5Y1PANfou0kciJDHxzxEVZ7tIamg103hz23M06Yq"
             }
         );
+
+        // Автоматическое создание оборудования (Seed), чтобы можно было создавать заявки
+        modelBuilder.Entity<Equipment>().HasData(
+            new Equipment { Id = 1, Name = "Насос" },
+            new Equipment { Id = 2, Name = "Вентиль" }
+        );
     }
 }

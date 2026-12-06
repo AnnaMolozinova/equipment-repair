@@ -1,33 +1,29 @@
 ﻿<script setup>
 import { ref, onMounted } from 'vue'
-import { items } from '../ticketsStore.js'
 import { getTickets } from '../api/tickets.js'
 import TicketTable from '../components/TicketTable.vue'
 
-// Состояния: 'loading', 'empty', 'data', 'error'
-const screen = ref('loading')
-const errorMessage = ref('')
+const items = ref([])
+const loading = ref(true)
+const errorMsg = ref('')
 
+// Функция загрузки данных с сервера
 async function loadData() {
-  screen.value = 'loading'
-  errorMessage.value = ''
-  
+  loading.value = true
+  errorMsg.value = ''
   try {
+    // Запрашиваем реальные данные из C#
     const data = await getTickets()
-    items.value = data // Обновляем глобальный массив
-    
-    if (data.length === 0) {
-      screen.value = 'empty'
-    } else {
-      screen.value = 'data'
-    }
+    items.value = data
   } catch (err) {
-    screen.value = 'error'
-    errorMessage.value = err.message || 'Нет связи с сервером'
+    errorMsg.value = 'Не удалось загрузить список заявок'
+    console.error(err)
+  } finally {
+    loading.value = false
   }
 }
 
-// Запускаем загрузку при открытии страницы
+// При открытии страницы сразу вызываем загрузку
 onMounted(() => {
   loadData()
 })
@@ -37,23 +33,10 @@ onMounted(() => {
   <main>
     <h2>Список заявок</h2>
 
-    <!-- Состояние загрузки -->
-    <div v-if="screen === 'loading'" class="state-msg">
-      Загрузка...
-    </div>
-
-    <!-- Состояние ошибки -->
-    <div v-else-if="screen === 'error'" class="state-msg error">
-      Ошибка: {{ errorMessage }}
-    </div>
-
-    <!-- Состояние пустого списка -->
-    <div v-else-if="screen === 'empty'" class="state-msg">
-      Записей пока нет.
-    </div>
-
-    <!-- Состояние с данными -->
-    <div v-else-if="screen === 'data'">
+    <div v-if="loading" class="state-msg">Загрузка...</div>
+    <div v-else-if="errorMsg" class="state-msg error">{{ errorMsg }}</div>
+    <div v-else-if="items.length === 0" class="state-msg">Записей пока нет</div>
+    <div v-else>
       <TicketTable :items="items" />
     </div>
   </main>
