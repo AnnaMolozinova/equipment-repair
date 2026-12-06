@@ -44,7 +44,6 @@ builder.Services.AddCors(opt =>
         .AllowCredentials());
 });
 
-// Настройка БД с отключением проверки PendingModelChangesWarning
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
@@ -53,10 +52,6 @@ builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
-
-// ВРЕМЕННЫЙ КОД ДЛЯ ПРОВЕРКИ СТРОКИ ПОДКЛЮЧЕНИЯ
-var connString = builder.Configuration.GetConnectionString("Default");
-Console.WriteLine($"=== СТРОКА ПОДКЛЮЧЕНИЯ: {connString} ===");
 
 if (app.Environment.IsDevelopment())
 {
@@ -70,11 +65,10 @@ else
 
 app.UseHttpsRedirection();
 app.UseCors();
-app.UseAuthentication(); // Проверяем токен
-app.UseAuthorization();  // Проверяем роли
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok("Healthy"));
-app.MapGet("/info", () => Results.Ok(new { AppName = "Equipment Repair API", Version = "ЛР7" }));
 app.MapControllers();
 
 app.Run();

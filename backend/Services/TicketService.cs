@@ -1,7 +1,6 @@
 ﻿using backend.Data;
 using backend.Dtos;
 using backend.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services;
 
@@ -14,33 +13,33 @@ public class TicketService : ITicketService
         _context = context;
     }
 
-    public IEnumerable<Ticket> GetAll()
+    public IEnumerable<Ticket> GetAll(int currentUserId, string currentRole)
     {
-        return _context.Tickets.ToList();
+        var query = _context.Tickets.AsQueryable();
+
+        // Инженер видит только свои заявки
+        if (currentRole == "Engineer")
+        {
+            query = query.Where(t => t.AssigneeUserId == currentUserId);
+        }
+
+        return query.ToList();
     }
 
-    public Ticket? GetById(int id)
-    {
-        return _context.Tickets.FirstOrDefault(t => t.Id == id);
-    }
+    public Ticket? GetById(int id) => _context.Tickets.FirstOrDefault(t => t.Id == id);
 
-    public Ticket Create(CreateTicketRequest request, int userId = 1)
+    public Ticket Create(CreateTicketRequest request, int userId)
     {
-        var lastTicket = _context.Tickets.OrderByDescending(t => t.Id).FirstOrDefault();
-        int nextId = (lastTicket?.Id ?? 0) + 1;
-
         var ticket = new Ticket
         {
-            Number = $"REP-{nextId:D3}",
+            Number = $"REP-{DateTime.UtcNow.Ticks.ToString().Substring(10)}", // Простой уникальный номер
             Title = request.Title,
             Description = request.Description,
             EquipmentId = request.EquipmentId,
             Status = "New",
             CreatedAt = DateTime.UtcNow,
-            CreatedByUserId = userId,
-            AssigneeUserId = null
+            CreatedByUserId = userId
         };
-
         _context.Tickets.Add(ticket);
         _context.SaveChanges();
         return ticket;
@@ -50,7 +49,6 @@ public class TicketService : ITicketService
     {
         var ticket = _context.Tickets.FirstOrDefault(t => t.Id == id);
         if (ticket == null) return false;
-
         ticket.AssigneeUserId = assigneeUserId;
         _context.SaveChanges();
         return true;
@@ -61,14 +59,8 @@ public class TicketService : ITicketService
         var ticket = _context.Tickets.FirstOrDefault(t => t.Id == id);
         if (ticket == null) return false;
 
-        // ПРАВИЛО: Инженер может менять только СВОЮ заявку
         if (currentRole != "Dispatcher" && ticket.AssigneeUserId != currentUserId)
-        {
             throw new UnauthorizedAccessException("Вы не можете менять чужую заявку");
-        }
-
-        if (status == "InProgress" && ticket.AssigneeUserId == null)
-            throw new InvalidOperationException("Нельзя взять в работу заявку без исполнителя.");
 
         ticket.Status = status;
         _context.SaveChanges();

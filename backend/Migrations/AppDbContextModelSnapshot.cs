@@ -42,12 +42,52 @@ namespace backend.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Насос"
+                            Name = "Насос центробежный"
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Вентиль"
+                            Name = "Вентиль запорный"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Электродвигатель асинхронный"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Компрессор воздушный"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Теплообменник пластинчатый"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Клапан обратный"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Датчик давления"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Частотный преобразователь"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Name = "Манометр"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Name = "Редуктор"
                         });
                 });
 
@@ -97,7 +137,13 @@ namespace backend.Migrations
 
                     b.HasIndex("AssigneeId");
 
+                    b.HasIndex("AssigneeUserId");
+
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("EquipmentId");
 
