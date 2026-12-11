@@ -1,7 +1,7 @@
 ﻿import { ref } from 'vue'
 
 export const user = ref(null)
-const baseUrl = import.meta.env.VITE_API_BASE_URL
+const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
 
 export function useAuthStore() {
   const login = async (loginValue, passwordValue) => {
@@ -18,7 +18,14 @@ export function useAuthStore() {
     }
 
     const data = await response.json()
-    user.value = { login: data.login, role: data.role, token: data.token }
+    
+    // Сохраняем ID пользователя (нужно для фильтрации заявок)
+    user.value = { 
+      id: data.id, // <-- ДОБАВИЛИ ЭТО
+      login: data.login, 
+      role: data.role, 
+      token: data.token 
+    }
     return true
   }
 

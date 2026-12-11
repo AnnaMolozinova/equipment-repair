@@ -8,6 +8,7 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Настройка JWT
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]!;
 
@@ -44,6 +45,7 @@ builder.Services.AddCors(opt =>
         .AllowCredentials());
 });
 
+// Настройка БД
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
@@ -65,10 +67,11 @@ else
 
 app.UseHttpsRedirection();
 app.UseCors();
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseAuthentication(); // Проверяем токен
+app.UseAuthorization();  // Проверяем роли
 
 app.MapGet("/health", () => Results.Ok("Healthy"));
+app.MapGet("/info", () => Results.Ok(new { AppName = "Equipment Repair API", Version = "ЛР7" }));
 app.MapControllers();
 
 app.Run();

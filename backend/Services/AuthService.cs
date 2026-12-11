@@ -1,5 +1,6 @@
 ﻿using backend.Data;
 using backend.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -20,12 +21,10 @@ public class AuthService
 
     public User? Authenticate(string login, string password)
     {
-        var user = _context.Users.FirstOrDefault(u => u.Login == login);
+        var user = _context.Users.Include(u => u.Role).FirstOrDefault(u => u.Login == login);
         if (user == null) return null;
 
-        // Проверяем хеш пароля
         if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash)) return null;
-
         return user;
     }
 
@@ -38,7 +37,7 @@ public class AuthService
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.Login),
-            new Claim(ClaimTypes.Role, user.Role)
+            new Claim(ClaimTypes.Role, user.Role?.Name ?? "Engineer")
         };
 
         var token = new JwtSecurityToken(

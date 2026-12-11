@@ -25,18 +25,26 @@ public class AuthController : ControllerBase
         if (user == null) return Unauthorized(new { message = "Неверный логин или пароль" });
 
         var token = _authService.GenerateJwtToken(user);
-        return Ok(new { token, role = user.Role, fullName = user.FullName });
+
+        return Ok(new
+        {
+            id = user.Id,
+            login = user.Login,
+            role = user.Role?.Name,
+            fullName = user.FullName,
+            token = token
+        });
     }
 
     [HttpGet("users")]
     public IActionResult GetUsers()
     {
-        // Отдаем всех, кто Engineer (или просто всех, чтобы точно было видно)
         var users = _context.Users
+            .Include(u => u.Role)
             .Select(u => new {
                 id = u.Id,
                 fullName = u.FullName,
-                role = u.Role
+                role = u.Role != null ? u.Role.Name : "Unknown"
             })
             .ToList();
 

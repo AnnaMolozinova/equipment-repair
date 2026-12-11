@@ -15,19 +15,17 @@ const errors = ref({
   title: '',
   equipmentId: '',
   description: '',
-  server: '' // Для общих ошибок сервера
+  server: ''
 })
 
 const isSubmitting = ref(false)
 
 async function onCreate() {
-  if (isSubmitting.value) return // Защита от двойного клика
+  if (isSubmitting.value) return
 
-  // Сбрасываем ошибки
   errors.value = { title: '', equipmentId: '', description: '', server: '' }
   let isValid = true
 
-  // Клиентская валидация
   const cleanTitle = form.value.title.trim()
   if (cleanTitle.length < 5 || cleanTitle.length > 80) {
     errors.value.title = 'Тема: от 5 до 80 символов'
@@ -47,7 +45,6 @@ async function onCreate() {
 
   if (!isValid) return
 
-  // Отправка на сервер (мок)
   isSubmitting.value = true
   try {
     await createTicket({
@@ -56,19 +53,17 @@ async function onCreate() {
       description: cleanDesc
     })
     
-    // Успех — переходим на список
     router.push('/')
   } catch (err) {
-    // Обработка ошибок сервера
     if (err.status === 400) {
       errors.value.server = 'Проверьте правильность заполнения полей.'
     } else if (err.status === 500) {
       errors.value.server = 'Сервер не смог обработать запрос (500).'
     } else {
-      errors.value.server = 'Нет связи с сервером. Проверьте подключение.'
+      errors.value.server = 'Нет связи с сервером.'
     }
   } finally {
-    isSubmitting.value = false // Снимаем блокировку в любом случае
+    isSubmitting.value = false
   }
 }
 </script>
@@ -77,7 +72,6 @@ async function onCreate() {
   <main>
     <h2>Создать заявку</h2>
     
-    <!-- Плашка с общей ошибкой сервера -->
     <div v-if="errors.server" class="server-error">
       {{ errors.server }}
     </div>
@@ -91,7 +85,8 @@ async function onCreate() {
       </div>
       
       <div class="form-group">
-        <label for="equipmentId">Номер оборудования</label>
+        <!-- СПРАВКА ПО ID ОБОРУДОВАНИЯ -->
+        <label for="equipmentId">Номер оборудования (1 - Станок, 2 - Насос, 3 - Вентиль)</label>
         <input id="equipmentId" name="equipmentId" type="number" v-model.number="form.equipmentId" :disabled="isSubmitting" />
         <span class="error" v-if="errors.equipmentId">{{ errors.equipmentId }}</span>
       </div>

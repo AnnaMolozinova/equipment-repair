@@ -42,52 +42,64 @@ namespace backend.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Насос центробежный"
+                            Name = "Станок фрезерный"
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Вентиль запорный"
+                            Name = "Насос водяной"
                         },
                         new
                         {
                             Id = 3,
-                            Name = "Электродвигатель асинхронный"
+                            Name = "Вентиль запорный"
+                        });
+                });
+
+            modelBuilder.Entity("backend.Models.RequestStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RequestStatuses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "New",
+                            Name = "Новая"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "InProgress",
+                            Name = "В работе"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Closed",
+                            Name = "Закрыта"
                         },
                         new
                         {
                             Id = 4,
-                            Name = "Компрессор воздушный"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Name = "Теплообменник пластинчатый"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            Name = "Клапан обратный"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            Name = "Датчик давления"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            Name = "Частотный преобразователь"
-                        },
-                        new
-                        {
-                            Id = 9,
-                            Name = "Манометр"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            Name = "Редуктор"
+                            Code = "Cancelled",
+                            Name = "Отменена"
                         });
                 });
 
@@ -99,17 +111,11 @@ namespace backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("AssigneeId")
-                        .HasColumnType("integer");
-
                     b.Property<int?>("AssigneeUserId")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("CreatedById")
-                        .HasColumnType("integer");
 
                     b.Property<int>("CreatedByUserId")
                         .HasColumnType("integer");
@@ -125,9 +131,8 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("StatusId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -135,17 +140,13 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AssigneeId");
-
                     b.HasIndex("AssigneeUserId");
-
-                    b.HasIndex("CreatedAt");
-
-                    b.HasIndex("CreatedById");
 
                     b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("EquipmentId");
+
+                    b.HasIndex("StatusId");
 
                     b.ToTable("Tickets");
                 });
@@ -170,30 +171,47 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Role")
+                    b.Property<int>("RoleId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("backend.Models.UserRole", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("UserRoles");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            FullName = "Иванов",
-                            Login = "dispatcher",
-                            PasswordHash = "$2a$11$8N8V6d11G9Rkk5Y1PANfou0kciJDHxzxEVZ7tIamg103hz23M06Yq",
-                            Role = "Dispatcher"
+                            Name = "Dispatcher"
                         },
                         new
                         {
                             Id = 2,
-                            FullName = "Петров",
-                            Login = "engineer",
-                            PasswordHash = "$2a$11$8N8V6d11G9Rkk5Y1PANfou0kciJDHxzxEVZ7tIamg103hz23M06Yq",
-                            Role = "Engineer"
+                            Name = "Engineer"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Manager"
                         });
                 });
 
@@ -201,15 +219,23 @@ namespace backend.Migrations
                 {
                     b.HasOne("backend.Models.User", "Assignee")
                         .WithMany()
-                        .HasForeignKey("AssigneeId");
+                        .HasForeignKey("AssigneeUserId");
 
                     b.HasOne("backend.Models.User", "CreatedBy")
                         .WithMany()
-                        .HasForeignKey("CreatedById");
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("backend.Models.Equipment", "Equipment")
                         .WithMany()
                         .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.RequestStatus", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -218,6 +244,19 @@ namespace backend.Migrations
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Equipment");
+
+                    b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("backend.Models.User", b =>
+                {
+                    b.HasOne("backend.Models.UserRole", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Role");
                 });
 #pragma warning restore 612, 618
         }

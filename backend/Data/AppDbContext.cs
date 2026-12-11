@@ -10,38 +10,37 @@ public class AppDbContext : DbContext
     public DbSet<Ticket> Tickets { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<Equipment> Equipment { get; set; }
+    public DbSet<UserRole> UserRoles { get; set; }
+    public DbSet<RequestStatus> RequestStatuses { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        // Автогенерация ID (Issue 2.5)
-        modelBuilder.Entity<User>().Property(u => u.Id).ValueGeneratedOnAdd();
-        modelBuilder.Entity<Equipment>().Property(e => e.Id).ValueGeneratedOnAdd();
-        modelBuilder.Entity<Ticket>().Property(t => t.Id).ValueGeneratedOnAdd();
+        modelBuilder.Entity<User>().HasOne(u => u.Role).WithMany().HasForeignKey(u => u.RoleId);
+        modelBuilder.Entity<Ticket>().HasOne(t => t.Status).WithMany().HasForeignKey(t => t.StatusId);
+        modelBuilder.Entity<Ticket>().HasOne(t => t.Equipment).WithMany().HasForeignKey(t => t.EquipmentId);
+        modelBuilder.Entity<Ticket>().HasOne(t => t.CreatedBy).WithMany().HasForeignKey(t => t.CreatedByUserId);
+        modelBuilder.Entity<Ticket>().HasOne(t => t.Assignee).WithMany().HasForeignKey(t => t.AssigneeUserId);
 
-        // Индексы (Issue 2.4)
-        modelBuilder.Entity<Ticket>().HasIndex(t => t.CreatedAt);
-        modelBuilder.Entity<Ticket>().HasIndex(t => t.CreatedByUserId);
-        modelBuilder.Entity<Ticket>().HasIndex(t => t.AssigneeUserId);
+        // Начальные данные
+        modelBuilder.Entity<UserRole>().HasData(
+            new UserRole { Id = 1, Name = "Dispatcher" },
+            new UserRole { Id = 2, Name = "Engineer" },
+            new UserRole { Id = 3, Name = "Manager" }
+        );
 
-        // Seed данные
-        modelBuilder.Entity<User>().HasData(
-            new User { Id = 1, Login = "dispatcher", FullName = "Иванов", Role = "Dispatcher", PasswordHash = "$2a$11$8N8V6d11G9Rkk5Y1PANfou0kciJDHxzxEVZ7tIamg103hz23M06Yq" },
-            new User { Id = 2, Login = "engineer", FullName = "Петров", Role = "Engineer", PasswordHash = "$2a$11$8N8V6d11G9Rkk5Y1PANfou0kciJDHxzxEVZ7tIamg103hz23M06Yq" }
+        modelBuilder.Entity<RequestStatus>().HasData(
+            new RequestStatus { Id = 1, Code = "New", Name = "Новая" },
+            new RequestStatus { Id = 2, Code = "InProgress", Name = "В работе" },
+            new RequestStatus { Id = 3, Code = "Closed", Name = "Закрыта" },
+            new RequestStatus { Id = 4, Code = "Cancelled", Name = "Отменена" }
         );
 
         modelBuilder.Entity<Equipment>().HasData(
-            new Equipment { Id = 1, Name = "Насос центробежный" },
-            new Equipment { Id = 2, Name = "Вентиль запорный" },
-            new Equipment { Id = 3, Name = "Электродвигатель асинхронный" },
-            new Equipment { Id = 4, Name = "Компрессор воздушный" },
-            new Equipment { Id = 5, Name = "Теплообменник пластинчатый" },
-            new Equipment { Id = 6, Name = "Клапан обратный" },
-            new Equipment { Id = 7, Name = "Датчик давления" },
-            new Equipment { Id = 8, Name = "Частотный преобразователь" },
-            new Equipment { Id = 9, Name = "Манометр" },
-            new Equipment { Id = 10, Name = "Редуктор" }
+            new Equipment { Id = 1, Name = "Станок фрезерный" },
+            new Equipment { Id = 2, Name = "Насос водяной" },
+            new Equipment { Id = 3, Name = "Вентиль запорный" }
         );
     }
 }
